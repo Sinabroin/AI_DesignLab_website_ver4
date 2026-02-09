@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACE 모집 포스터 - 워크이노베이션센터 AI디자인랩</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(180deg, #e3f2fd 0%, #bbdefb 50%, #90caf9 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            font-family: 'Malgun Gothic', 'Dotum', sans-serif;
+        }
+        
+        .ace-container {
+            width: 100%;
+            max-width: 650px;
+            margin: 0 auto;
+            background-color: white;
+            position: relative;
+            padding-bottom: 20px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.2);
+        }
+
+        .responsive-img { width: 100%; height: auto; display: block; border: 0; }
+        input[name="page-tab"] { display: none; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes growWidth { from { width: 0%; } to { width: 100%; } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        @keyframes shimmer { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+        .image-wrapper { position: relative; width: 100%; animation: fadeIn 0.8s ease-out; }
+        .image-wrapper:hover .responsive-img { animation: pulse 2s ease-in-out infinite; }
+
+        .click-area {
+            position: absolute;
+            cursor: pointer;
+            background-color: transparent;
+            border-radius: 10px;
+            z-index: 10;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .click-area:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            animation: shimmer 1s ease-in-out infinite;
+        }
+
+        .btn-intro { bottom: 3.2%; left: 5.5%; width: 42%; height: 12.5%; animation: float 3s ease-in-out infinite; }
+        .btn-ace { bottom: 3.2%; right: 5.5%; width: 42%; height: 12.5%; animation: float 3.5s ease-in-out infinite; }
+        .btn-video { bottom: 8%; left: 50%; transform: translateX(-50%); width: 55%; height: 7.5%; display: block; animation: pulse 2s ease-in-out infinite; }
+        .btn-apply { bottom: 6.2%; left: 50%; transform: translateX(-50%); width: 55%; height: 7.5%; display: block; animation: pulse 2.5s ease-in-out infinite; }
+
+        .tab-content { display: none; width: 100%; margin-top: -1px; }
+        .tab-content::after {
+            content: ''; display: block; height: 4px;
+            background: linear-gradient(90deg, #004c97 0%, #0066cc 100%);
+            animation: growWidth 0.8s ease-out forwards;
+        }
+        #tab-intro:checked ~ #content-intro { display: block; animation: fadeIn 0.6s ease-out; }
+        #tab-ace:checked ~ #content-ace { display: block; animation: fadeIn 0.6s ease-out; }
+
+        .cloud-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+        .cloud { position: absolute; background: rgba(255, 255, 255, 0.8); border-radius: 100px; filter: blur(20px); animation: float 6s ease-in-out infinite; transition: transform 0.5s ease-out; }
+        .cloud-left-1 { width: 200px; height: 80px; top: 10%; left: 10%; }
+        .cloud-left-2 { width: 150px; height: 60px; top: 30%; left: 5%; animation-delay: 1s; }
+        .cloud-left-3 { width: 180px; height: 70px; top: 50%; left: 8%; animation-delay: 2s; }
+        .cloud-right-1 { width: 200px; height: 80px; top: 15%; right: 10%; }
+        .cloud-right-2 { width: 150px; height: 60px; top: 35%; right: 5%; animation-delay: 1.5s; }
+        .cloud-right-3 { width: 180px; height: 70px; top: 55%; right: 8%; animation-delay: 2.5s; }
+    </style>
+</head>
+<body>
+    <div class="cloud-container">
+        <div class="cloud cloud-left-1" id="cloud-l1"></div>
+        <div class="cloud cloud-left-2" id="cloud-l2"></div>
+        <div class="cloud cloud-left-3" id="cloud-l3"></div>
+        <div class="cloud cloud-right-1" id="cloud-r1"></div>
+        <div class="cloud cloud-right-2" id="cloud-r2"></div>
+        <div class="cloud cloud-right-3" id="cloud-r3"></div>
+    </div>
+
+    <div class="ace-container">
+        <input type="radio" name="page-tab" id="tab-intro">
+        <input type="radio" name="page-tab" id="tab-ace">
+        
+        <div class="image-wrapper">
+            <img src="https://github.com/Sinabroin/ACE_PAGE1/blob/main/PAGE01_FINAL.jpg?raw=true" alt="ACE 멤버 모집 메인" class="responsive-img">
+            <label for="tab-intro" class="click-area btn-intro"></label>
+            <label for="tab-ace" class="click-area btn-ace"></label>
+        </div>
+
+        <div id="content-intro" class="tab-content">
+            <div class="image-wrapper">
+                <img src="https://github.com/Sinabroin/PAGE02_FINAL/blob/main/PAGE02_FINAL.jpg?raw=true" alt="AI디자인랩 소개 상세" class="responsive-img">
+                <!-- 유튜브로 바로 이동 (새 탭) -->
+                <a href="https://www.youtube.com/shorts/1uBggRVRXqg" target="_blank" rel="noopener noreferrer" class="click-area btn-video"></a>
+            </div>
+        </div>
+
+        <div id="content-ace" class="tab-content">
+            <div class="image-wrapper">
+                <img src="https://github.com/Sinabroin/PAGE03_FINAL/blob/main/PAGE03_FINAL.jpg?raw=true" alt="ACE 활동 안내" class="responsive-img">
+                <a href="https://forms.office.com/pages/responsepage.aspx?id=7w3LX5imzkCnOuphEwwTxrwPVgY5oXpMvc_j0K_9FbxUM1VCOUlDNDM0MDlBOFVDTzhWVUpKNjlVUy4u&route=shorturl" target="_blank" rel="noopener noreferrer" class="click-area btn-apply"></a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('scroll', function() {
+            var scrollPercent = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+            var moveAmount = scrollPercent * 300;
+            document.getElementById('cloud-l1').style.transform = 'translateX(-' + moveAmount + 'px)';
+            document.getElementById('cloud-l2').style.transform = 'translateX(-' + (moveAmount * 1.2) + 'px)';
+            document.getElementById('cloud-l3').style.transform = 'translateX(-' + (moveAmount * 0.8) + 'px)';
+            document.getElementById('cloud-r1').style.transform = 'translateX(' + moveAmount + 'px)';
+            document.getElementById('cloud-r2').style.transform = 'translateX(' + (moveAmount * 1.2) + 'px)';
+            document.getElementById('cloud-r3').style.transform = 'translateX(' + (moveAmount * 0.8) + 'px)';
+            var opacity = 1 - (scrollPercent * 0.7);
+            document.querySelectorAll('.cloud').forEach(function(cloud) { cloud.style.opacity = opacity; });
+        });
+    </script>
+</body>
+</html>

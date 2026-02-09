@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 디자인랩 - 현대건설</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <style>
+        :root {
+            /* 컬러 시스템 */
+            --bg-primary: #F9FBFF;
+            --bg-surface: #FFFFFF;
+            --primary-sky: #8EC5FC;
+            --primary-deep: #0F172A;
+            --accent-blue: #6C8CFF;
+            --accent-cyan: #4CC9F0;
+            --text-primary: #0F172A;
+            --text-secondary: #6B7280;
+            --border: #E2E8F0;
+            --success: #16A34A;
+            --warning: #F97316;
+            --error: #EF4444;
+            
+            /* 스페이싱 */
+            --spacing-xs: 8px;
+            --spacing-s: 12px;
+            --spacing-m: 16px;
+            --spacing-l: 20px;
+            --spacing-xl: 24px;
+            --spacing-2xl: 32px;
+            --spacing-3xl: 48px;
+            
+            /* Border Radius */
+            --radius-m: 16px;
+            --radius-l: 20px;
+            --radius-pill: 9999px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* 네비게이션 */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 48px;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 48px;
+        }
+        
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        
+        .logo-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-deep);
+        }
+        
+        .nav-menu {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .nav-item {
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover {
+            background: rgba(143, 197, 252, 0.1);
+        }
+        
+        .nav-item.active {
+            background: #EFF6FF;
+            color: var(--primary-deep);
+        }
+        
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .nav-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-deep);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        /* 메인 컨텐츠 */
+        .main-content {
+            margin-top: 72px;
+            padding: 40px 48px;
+            max-width: 1440px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1fr 480px;
+            gap: 48px;
+            align-items: center;
+            margin-bottom: 48px;
+        }
+        
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .hero-title {
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+        
+        .hero-subtitle {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        .hero-cta {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .btn-primary {
+            padding: 12px 24px;
+            background: var(--primary-deep);
+            color: white;
+            border: none;
+            border-radius: var(--radius-pill);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(15, 23, 42, 0.15);
+        }
+        
+        .btn-secondary {
+            padding: 12px 24px;
+            background: #F4F8FF;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        
+        .hero-visual {
+            width: 480px;
+            height: 360px;
+            border-radius: 24px;
+            background: radial-gradient(circle at center, #8EC5FC 0%, #E0F2FE 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-visual::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -60%) scale(1.1); }
+        }
+        
+        /* 섹션 타이틀 */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .btn-ghost {
+            padding: 12px 20px;
+            background: transparent;
+            color: var(--text-primary);
+            border: none;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn-ghost:hover {
+            background: rgba(143, 197, 252, 0.1);
+        }
+        
+        /* 카드 그리드 */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+        
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-l);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+            border-color: #C4D3F5;
+        }
+        
+        .card-header {
+            padding: 24px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .card-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        /* 뱃지 */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-primary {
+            background: var(--primary-deep);
+            color: white;
+        }
+        
+        .badge-success {
+            background: #DCFCE7;
+            color: var(--success);
+        }
+        
+        .badge-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        
+        /* 반응형 - 태블릿 */
+        @media (max-width: 1024px) {
+            .nav-bar {
+                padding: 0 24px;
+            }
+            
+            .nav-left {
+                gap: 24px;
+            }
+            
+            .nav-menu {
+                gap: 4px;
+            }
+            
+            .nav-item {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .main-content {
+                padding: 32px 24px;
+            }
+            
+            .hero-section {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            
+            .hero-visual {
+                width: 100%;
+                height: 280px;
+            }
+            
+            .hero-title {
+                font-size: 32px;
+            }
+            
+            .card-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+        }
+        
+        /* 반응형 - 모바일 */
+        @media (max-width: 768px) {
+            .nav-bar {
+                padding: 0 16px;
+                height: 64px;
+            }
+            
+            .nav-left {
+                gap: 16px;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+            
+            .logo-text {
+                font-size: 16px;
+            }
+            
+            .main-content {
+                margin-top: 64px;
+                padding: 24px 16px;
+            }
+            
+            .hero-section {
+                gap: 24px;
+            }
+            
+            .hero-title {
+                font-size: 28px;
+            }
+            
+            .hero-subtitle {
+                font-size: 15px;
+            }
+            
+            .hero-cta {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .hero-visual {
+                height: 240px;
+            }
+            
+            .section-title {
+                font-size: 20px;
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .card-header {
+                padding: 20px;
+            }
+            
+            .card-title {
+                font-size: 16px;
+            }
+        }
+        
+        /* 모바일 메뉴 토글 */
+        .mobile-menu-btn {
+            display: none;
+            width: 32px;
+            height: 32px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .mobile-menu-btn span {
+            width: 20px;
+            height: 2px;
+            background: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+            }
+        }
+        
+        /* 아이콘 (간단한 SVG 대체) */
+        .icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+        }
+        
+        .icon-calendar::before {
+            content: '📅';
+            font-size: 14px;
+        }
+        
+        .icon-help::before {
+            content: '❓';
+            font-size: 14px;
+        }
+        
+        .icon-arrow::before {
+            content: '→';
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 네비게이션 -->
+    <nav class="nav-bar">
+        <div class="nav-left">
+            <a href="#" class="nav-logo">
+                <span class="logo-text">AI Design Lab</span>
+            </a>
+            <div class="nav-menu">
+                <a href="#" class="nav-item active">ACE 전용</a>
+                <a href="#" class="nav-item">Play Day</a>
+                <a href="#" class="nav-item">도와줘요 ACE</a>
+                <a href="#" class="nav-item">Playbook</a>
+                <a href="#" class="nav-item">메인 게시판</a>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="nav-avatar">A</div>
+            <button class="mobile-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-left">
+                <h1 class="hero-title">AI 디자인 실험실, 현대건설의 실제 업무로 이어집니다</h1>
+                <p class="hero-subtitle">Play Day, ACE 실험, Playbook을 한 곳에서 탐색하고 '도와줘요 ACE'로 적용까지 연결하세요.</p>
+                <div class="hero-cta">
+                    <a href="#" class="btn-primary">
+                        <span class="icon icon-calendar"></span>
+                        가장 최근 Play Day 보기
+                    </a>
+                    <a href="#" class="btn-secondary">
+                        <span class="icon icon-help"></span>
+                        도와줘요 ACE! 신청하기
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual"></div>
+        </section>
+
+        <!-- 나의 상태 Section -->
+        <section style="margin-bottom: 48px;">
+            <div class="section-header">
+                <h2 class="section-title">나의 상태</h2>
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">내 Play Day 업로드</h3>
+                        <p class="card-description">이번 회차에 업로드한 콘텐츠를 확인하세요</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">내 도와줘요 ACE! 신청 상태</h3>
+                        <p class="card-description">신청한 요청의 진행 상황을 확인하세요</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">최근 북마크/저장한 Playbook</h3>
+                        <p class="card-description">저장한 Playbook을 빠르게 찾아보세요</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACE 갤러리 하이라이트 Section -->
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">ACE 갤러리 하이라이트</h2>
+                <a href="#" class="btn-ghost">
+                    모두 보기
+                    <span class="icon icon-arrow"></span>
+                </a>
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">AI 프롬프트 최적화 실험</h3>
+                        <p class="card-description">건설 현장 안전 점검 자동화를 위한 프롬프트 설계</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">문서 자동 분류 시스템</h3>
+                        <p class="card-description">계약서와 도면을 자동으로 분류하는 AI 모델</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">챗봇 대화 품질 개선</h3>
+                        <p class="card-description">고객 문의 응대 챗봇의 응답 정확도 향상</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 간단한 모바일 메뉴 토글
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navMenu = document.querySelector('.nav-menu');
+        
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                navMenu.style.display = navMenu.style.display === 'flex' ? 'none' : 'flex';
+            });
+        }
+        
+        // 스크롤 시 네비게이션 그림자 추가
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('.nav-bar');
+            if (window.scrollY > 0) {
+                nav.style.boxShadow = '0 2px 8px rgba(15, 23, 42, 0.06)';
+            } else {
+                nav.style.boxShadow = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 디자인랩 - ACE 갤러리</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: #0F0F0F;
+            color: #FAF8F5;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 사이드바 */
+        .sidebar {
+            width: 280px;
+            background: #0A0A0A;
+            border-right: 1px solid #1F1F1F;
+            padding: 40px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 48px;
+        }
+        
+        .logo-mark {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #C9A962;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #C9A962;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #FAF8F5;
+        }
+        
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            color: #888888;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-item.active {
+            background: rgba(201, 169, 98, 0.1);
+            color: #FAF8F5;
+            font-weight: 500;
+            border-left: 2px solid #C9A962;
+        }
+        
+        .nav-item:hover:not(.active) {
+            color: #FAF8F5;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .nav-item.active .nav-icon {
+            color: #C9A962;
+        }
+        
+        /* 메인 컨텐츠 */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 48px 56px;
+        }
+        
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+        }
+        
+        .header-left h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 400;
+            color: #FAF8F5;
+            margin-bottom: 12px;
+        }
+        
+        .header-left p {
+            font-size: 14px;
+            color: #888888;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .filter-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: 1px solid #1F1F1F;
+            background: transparent;
+            color: #FAF8F5;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn:hover {
+            background: rgba(201, 169, 98, 0.1);
+            border-color: #C9A962;
+        }
+        
+        /* Swiper 갤러리 */
+        .gallery-section {
+            position: relative;
+            margin-bottom: 48px;
+        }
+        
+        .swiper {
+            width: 100%;
+            padding-bottom: 60px;
+        }
+        
+        .swiper-slide {
+            width: 32%;
+            background: transparent;
+        }
+        
+        .gallery-card {
+            border: 1px solid #1F1F1F;
+            background: #0F0F0F;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .gallery-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: #C9A962;
+            box-shadow: 0 24px 48px rgba(201, 169, 98, 0.2);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #C9A962 0%, #8B7355 100%);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .gallery-card:hover .card-image img {
+            transform: scale(1.1);
+        }
+        
+        .card-content {
+            padding: 28px;
+        }
+        
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #FAF8F5;
+            margin-bottom: 16px;
+            font-weight: 400;
+        }
+        
+        .card-desc {
+            font-size: 14px;
+            color: #888888;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666666;
+        }
+        
+        .card-author {
+            font-weight: 500;
+        }
+        
+        /* Swiper 네비게이션 */
+        .gallery-nav {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+        
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-prev {
+            border: 1px solid #1F1F1F;
+            color: #666666;
+        }
+        
+        .nav-prev:hover {
+            border-color: #C9A962;
+            color: #C9A962;
+        }
+        
+        .nav-next {
+            background: #C9A962;
+            color: #0A0A0A;
+        }
+        
+        .nav-next:hover {
+            background: #D4B76D;
+        }
+        
+        .swiper-pagination {
+            bottom: 0 !important;
+        }
+        
+        .swiper-pagination-bullet {
+            background: #666666;
+            opacity: 0.5;
+        }
+        
+        .swiper-pagination-bullet-active {
+            background: #C9A962;
+            opacity: 1;
+        }
+        
+        /* 반응형 */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 80px;
+                padding: 40px 20px;
+            }
+            
+            .logo-text, .nav-label {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 80px;
+                padding: 32px;
+            }
+            
+            .header-left h1 {
+                font-size: 36px;
+            }
+            
+            .swiper-slide {
+                width: 48%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 24px;
+            }
+            
+            .header-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .header-left h1 {
+                font-size: 32px;
+            }
+            
+            .swiper-slide {
+                width: 100%;
+            }
+            
+            .card-image {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+        <aside class="sidebar">
+            <div>
+                <div class="logo-section">
+                    <div class="logo-mark">A</div>
+                    <div class="logo-text">AI 디자인랩</div>
+                </div>
+                
+                <nav class="nav-section">
+                    <a href="#" class="nav-item active">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span class="nav-label">ACE 갤러리</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <span class="nav-label">Play Day</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        <span class="nav-label">도와줘요 ACE</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span class="nav-label">Playbook</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+        
+        <!-- 메인 컨텐츠 -->
+        <main class="main-content">
+            <header class="header-section">
+                <div class="header-left">
+                    <h1>ACE 갤러리</h1>
+                    <p>ACE 멤버들의 최신 AI 실험과 프로젝트를 탐색하세요</p>
+                </div>
+                <div class="header-right">
+                    <button class="filter-btn">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <line x1="4" y1="21" x2="4" y2="14"></line>
+                            <line x1="4" y1="10" x2="4" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12" y2="3"></line>
+                            <line x1="20" y1="21" x2="20" y2="16"></line>
+                            <line x1="20" y1="12" x2="20" y2="3"></line>
+                        </svg>
+                        Filters
+                    </button>
+                    <button class="filter-btn">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                        </svg>
+                        Latest
+                    </button>
+                </div>
+            </header>
+            
+            <!-- 스와이프 갤러리 -->
+            <section class="gallery-section">
+                <div class="swiper gallerySwiper">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <article class="gallery-card">
+                                <div class="card-image">
+                                    <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80" alt="AI 프롬프트 최적화">
+                                </div>
+                                <div class="card-content">
+                                    <h3 class="card-title">AI 프롬프트 최적화 실험</h3>
+                                    <p class="card-desc">건설 현장 안전 점검 자동화를 위한 프롬프트 설계 및 최적화 과정</p>
+                                    <div class="card-meta">
+                                        <span class="card-author">ACE Team</span>
+                                        <span>2024년 2월 1일</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <article class="gallery-card">
+                                <div class="card-image">
+                                    <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&q=80" alt="문서 자동 분류">
+                                </div>
+                                <div class="card-content">
+                                    <h3 class="card-title">문서 자동 분류 시스템</h3>
+                                    <p class="card-desc">계약서와 도면을 자동으로 분류하는 AI 모델 개발 및 실전 적용 사례</p>
+                                    <div class="card-meta">
+                                        <span class="card-author">Innovation Lab</span>
+                                        <span>2024년 1월 28일</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <article class="gallery-card">
+                                <div class="card-image">
+                                    <img src="https://images.unsplash.com/photo-1676277791608-ac54525aa94b?w=800&q=80" alt="챗봇 품질 개선">
+                                </div>
+                                <div class="card-content">
+                                    <h3 class="card-title">챗봇 대화 품질 개선</h3>
+                                    <p class="card-desc">고객 문의 응대 챗봇의 응답 정확도 향상을 위한 프롬프트 엔지니어링</p>
+                                    <div class="card-meta">
+                                        <span class="card-author">ACE Team</span>
+                                        <span>2024년 1월 25일</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <article class="gallery-card">
+                                <div class="card-image">
+                                    <img src="https://images.unsplash.com/photo-1620121692029-d088224ddc74?w=800&q=80" alt="3D 모델 생성">
+                                </div>
+                                <div class="card-content">
+                                    <h3 class="card-title">3D 모델 생성 자동화</h3>
+                                    <p class="card-desc">건축 도면을 3D 모델로 자동 변환하는 시스템 개발</p>
+                                    <div class="card-meta">
+                                        <span class="card-author">Design Lab</span>
+                                        <span>2024년 1월 22일</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <article class="gallery-card">
+                                <div class="card-image">
+                                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80" alt="공정 관리">
+                                </div>
+                                <div class="card-content">
+                                    <h3 class="card-title">공정 관리 AI 어시스턴트</h3>
+                                    <p class="card-desc">현장 공정을 분석하고 최적화 제안을 제공하는 AI 시스템</p>
+                                    <div class="card-meta">
+                                        <span class="card-author">Process Team</span>
+                                        <span>2024년 1월 20일</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        
+                        <div class="swiper-slide">
+                            <article class="gallery-card">
+                                <div class="card-image">
+                                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80" alt="자재 예측">
+                                </div>
+                                <div class="card-content">
+                                    <h3 class="card-title">자재 수요 예측 모델</h3>
+                                    <p class="card-desc">과거 데이터 기반 자재 수요 예측 및 최적화</p>
+                                    <div class="card-meta">
+                                        <span class="card-author">Data Science Team</span>
+                                        <span>2024년 1월 18일</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                </div>
+                
+                <div class="gallery-nav">
+                    <div class="nav-btn nav-prev swiper-button-prev-custom">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                    </div>
+                    <div class="nav-btn nav-next swiper-button-next-custom">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        const swiper = new Swiper('.gallerySwiper', {
+            slidesPerView: 1,
+            spaceBetween: 24,
+            loop: true,
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next-custom',
+                prevEl: '.swiper-button-prev-custom',
+            },
+            breakpoints: {
+                768: {
+                    slidesPerView: 2,
+                    spaceBetween: 24,
+                },
+                1024: {
+                    slidesPerView: 3,
+                    spaceBetween: 24,
+                },
+            },
+            effect: 'slide',
+            speed: 600,
+            grabCursor: true,
+        });
+    </script>
+</body>
+</html>

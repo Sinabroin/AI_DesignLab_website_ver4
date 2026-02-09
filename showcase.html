@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 디자인랩 - 현대건설 AI Lightfield Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --bg-navy: #020B1F;
+            --glow-sky: #8EC5FC;
+            --glow-cyan: #4CC9F0;
+            --glow-blue: #6C8CFF;
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(142, 197, 252, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-navy) 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ==================== 배경 공기 효과 ==================== */
+        .ambient-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: float-blob 30s ease-in-out infinite;
+        }
+
+        .blob-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--glow-sky), transparent);
+            top: -300px;
+            left: -300px;
+            animation-duration: 35s;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--glow-cyan), transparent);
+            top: 50%;
+            right: -250px;
+            animation-duration: 40s;
+            animation-delay: 5s;
+        }
+
+        .blob-3 {
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, var(--glow-blue), transparent);
+            bottom: -275px;
+            left: 30%;
+            animation-duration: 38s;
+            animation-delay: 10s;
+        }
+
+        @keyframes float-blob {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(50px, -50px) scale(1.1);
+            }
+            50% {
+                transform: translate(0, 50px) scale(0.9);
+            }
+            75% {
+                transform: translate(-50px, 0) scale(1.05);
+            }
+        }
+
+        /* 파티클 시스템 */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--glow-sky);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--glow-sky);
+            opacity: 0;
+            animation: particle-float 15s ease-in-out infinite;
+        }
+
+        @keyframes particle-float {
+            0%, 100% {
+                opacity: 0;
+                transform: translateY(0) translateX(0);
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px);
+            }
+        }
+
+        /* ==================== 네비게이션 ==================== */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .nav-bar.scrolled {
+            background: rgba(2, 6, 23, 0.95);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 48px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-glow {
+            width: 10px;
+            height: 10px;
+            background: var(--glow-sky);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--glow-sky), 0 0 40px var(--glow-sky);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--glow-sky);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--glow-sky), var(--glow-cyan));
+            box-shadow: 0 0 10px var(--glow-sky);
+        }
+
+        /* ==================== HERO SECTION ==================== */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 48px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .hero-left {
+            animation: fade-in-up 1s ease-out;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--glow-sky);
+            margin-bottom: 32px;
+            box-shadow: 0 0 30px rgba(142, 197, 252, 0.1);
+        }
+
+        .hero-title {
+            font-size: 72px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 28px;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--glow-sky) 0%, var(--glow-cyan) 50%, var(--glow-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 48px;
+            font-weight: 300;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-primary {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--glow-sky), var(--glow-cyan));
+            color: #020617;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(142, 197, 252, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 48px rgba(142, 197, 252, 0.5);
+        }
+
+        .btn-secondary {
+            padding: 16px 32px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid var(--glass-border);
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--glow-sky);
+        }
+
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 3D 스테이지 */
+        .hero-right {
+            position: relative;
+            height: 600px;
+            animation: fade-in-up 1s ease-out 0.2s backwards;
+        }
+
+        .stage-3d {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            perspective: 1000px;
+        }
+
+        .stage-core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 400px;
+            height: 400px;
+            transform: translate(-50%, -50%) rotateY(0deg);
+            transform-style: preserve-3d;
+            animation: rotate-3d 20s linear infinite;
+        }
+
+        @keyframes rotate-3d {
+            from {
+                transform: translate(-50%, -50%) rotateY(0deg) rotateX(15deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotateY(360deg) rotateX(15deg);
+            }
+        }
+
+        .stage-ring {
+            position: absolute;
+            border: 2px solid var(--glow-sky);
+            border-radius: 50%;
+            box-shadow: 0 0 40px var(--glow-sky), inset 0 0 40px var(--glow-sky);
+        }
+
+        .ring-1 {
+            width: 100%;
+            height: 100%;
+            animation: pulse-ring 3s ease-in-out infinite;
+        }
+
+        .ring-2 {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            border-color: var(--glow-cyan);
+            box-shadow: 0 0 30px var(--glow-cyan), inset 0 0 30px var(--glow-cyan);
+            animation: pulse-ring 3s ease-in-out infinite 0.5s;
+        }
+
+        .ring-3 {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            border-color: var(--glow-blue);
+            box-shadow: 0 0 20px var(--glow-blue), inset 0 0 20px var(--glow-blue);
+            animation: pulse-ring 3s ease-in-out infinite 1s;
+        }
+
+        @keyframes pulse-ring {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        .stage-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, var(--glow-sky), var(--glow-cyan));
+            border-radius: 50%;
+            box-shadow: 0 0 60px var(--glow-sky), 0 0 120px var(--glow-cyan);
+            animation: pulse-center 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-center {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+
+        /* ==================== AI TIMELINE SECTION ==================== */
+        .timeline-section {
+            min-height: 100vh;
+            padding: 120px 48px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+            animation: fade-in-up 0.8s ease-out;
+        }
+
+        .section-subtitle {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--glow-sky);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 56px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+        }
+
+        .section-desc {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .timeline-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline-track {
+            position: relative;
+            padding: 60px 0;
+        }
+
+        .timeline-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                var(--glow-sky) 20%, 
+                var(--glow-cyan) 50%, 
+                var(--glow-blue) 80%, 
+                transparent 100%
+            );
+            transform: translateY(-50%);
+        }
+
+        .timeline-nodes {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .timeline-node {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            opacity: 0.4;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .timeline-node.active {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .node-dot {
+            width: 24px;
+            height: 24px;
+            margin: 0 auto 24px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--glass-border);
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .timeline-node.active .node-dot {
+            background: linear-gradient(135deg, var(--glow-sky), var(--glow-cyan));
+            border-color: var(--glow-sky);
+            box-shadow: 0 0 30px var(--glow-sky), 0 0 60px var(--glow-cyan);
+        }
+
+        .node-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .timeline-node.active .node-dot::after {
+            opacity: 1;
+        }
+
+        .node-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .node-date {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .timeline-content {
+            margin-top: 80px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .timeline-card {
+            position: absolute;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .timeline-card.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 48px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 320px;
+            background: linear-gradient(135deg, var(--glow-sky), var(--glow-cyan));
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+        }
+
+        .card-content h3 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .card-content p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 6px 16px;
+            background: rgba(142, 197, 252, 0.1);
+            border: 1px solid rgba(142, 197, 252, 0.3);
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--glow-sky);
+        }
+
+        /* ==================== SHOWCASE SECTION ==================== */
+        .showcase-section {
+            padding: 120px 48px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .showcase-grid {
+            max-width: 1400px;
+            margin: 80px auto 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .showcase-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .showcase-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--glow-sky), var(--glow-cyan));
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: -1;
+        }
+
+        .showcase-card:hover {
+            transform: translateY(-16px);
+            border-color: var(--glow-sky);
+            box-shadow: 0 24px 64px rgba(142, 197, 252, 0.3);
+        }
+
+        .showcase-card:hover::before {
+            opacity: 0.05;
+        }
+
+        .showcase-thumb {
+            width: 100%;
+            height: 280px;
+            background: linear-gradient(135deg, var(--glow-sky), var(--glow-cyan));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .showcase-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .showcase-card:hover .showcase-thumb img {
+            transform: scale(1.1) rotate(2deg);
+        }
+
+        .showcase-info {
+            padding: 32px;
+        }
+
+        .showcase-info h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.01em;
+        }
+
+        .showcase-info p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .showcase-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .meta-badge {
+            padding: 4px 12px;
+            background: rgba(142, 197, 252, 0.15);
+            border-radius: 9999px;
+            color: var(--glow-sky);
+            font-weight: 600;
+        }
+
+        /* ==================== 반응형 ==================== */
+        @media (max-width: 1024px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                gap: 60px;
+            }
+
+            .hero-right {
+                height: 400px;
+            }
+
+            .hero-title {
+                font-size: 56px;
+            }
+
+            .section-title {
+                font-size: 42px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .showcase-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .hero-section,
+            .timeline-section,
+            .showcase-section {
+                padding: 80px 24px;
+            }
+
+            .hero-title {
+                font-size: 42px;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .timeline-nodes {
+                flex-direction: column;
+                gap: 40px;
+            }
+
+            .timeline-line {
+                left: 50%;
+                top: 0;
+                bottom: 0;
+                width: 2px;
+                height: auto;
+                transform: translateX(-50%);
+            }
+
+            .showcase-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 배경 공기 레이어 -->
+    <div class="ambient-layer">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- 네비게이션 -->
+    <nav class="nav-bar">
+        <div class="nav-content">
+            <div class="nav-logo">
+                <div class="logo-glow"></div>
+                AI 디자인랩
+            </div>
+            <div class="nav-menu">
+                <a href="#hero" class="nav-link active">Home</a>
+                <a href="#timeline" class="nav-link">Timeline</a>
+                <a href="#showcase" class="nav-link">Showcase</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="hero">
+        <div class="hero-container">
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <div class="logo-glow"></div>
+                    AI Lightfield Lab
+                </div>
+                <h1 class="hero-title">
+                    AI로 실험하고,<br>
+                    설계하고,<br>
+                    <span class="hero-gradient">증명하는 연구실</span>
+                </h1>
+                <p class="hero-subtitle">
+                    현대건설의 AI 디자인랩은 AI 기술을 실제 업무에 적용하고,<br>
+                    그 결과를 공유하며, 혁신을 만들어갑니다.
+                </p>
+                <div class="hero-cta">
+                    <button class="btn-primary">프로젝트 쇼릴 보기</button>
+                    <button class="btn-secondary">실험 타임라인</button>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div class="stage-3d">
+                    <div class="stage-core">
+                        <div class="stage-ring ring-1"></div>
+                        <div class="stage-ring ring-2"></div>
+                        <div class="stage-ring ring-3"></div>
+                        <div class="stage-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI TIMELINE SECTION -->
+    <section class="timeline-section" id="timeline">
+        <div class="section-header">
+            <div class="section-subtitle">Journey</div>
+            <h2 class="section-title">AI 실험 타임라인</h2>
+            <p class="section-desc">
+                Play Day부터 내부 PoC까지, AI 디자인랩의 주요 프로젝트를 시간순으로 탐색해보세요.
+            </p>
+        </div>
+
+        <div class="timeline-container">
+            <div class="timeline-track">
+                <div class="timeline-line"></div>
+                <div class="timeline-nodes">
+                    <div class="timeline-node active" data-timeline="0">
+                        <div class="node-dot"></div>
+                        <div class="node-title">Play Day #1</div>
+                        <div class="node-date">2024.01</div>
+                    </div>
+                    <div class="timeline-node" data-timeline="1">
+                        <div class="node-dot"></div>
+                        <div class="node-title">도와줘요 ACE</div>
+                        <div class="node-date">2024.03</div>
+                    </div>
+                    <div class="timeline-node" data-timeline="2">
+                        <div class="node-dot"></div>
+                        <div class="node-title">문서 자동화</div>
+                        <div class="node-date">2024.05</div>
+                    </div>
+                    <div class="timeline-node" data-timeline="3">
+                        <div class="node-dot"></div>
+                        <div class="node-title">안전 점검 AI</div>
+                        <div class="node-date">2024.07</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-content">
+                <!-- Card 0 -->
+                <div class="timeline-card active" data-card="0">
+                    <div class="glass-card">
+                        <div class="card-grid">
+                            <div class="card-image">
+                                <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80" alt="Play Day">
+                            </div>
+                            <div class="card-content">
+                                <h3>Play Day #1</h3>
+                                <p>AI 도구를 활용한 실험 결과를 공유하고 피드백을 받는 첫 번째 격주 이벤트. 직원들의 창의적인 AI 활용 사례를 발표하고 토론했습니다.</p>
+                                <div class="card-tags">
+                                    <span class="tag">워크샵</span>
+                                    <span class="tag">ChatGPT</span>
+                                    <span class="tag">협업</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 1 -->
+                <div class="timeline-card" data-card="1">
+                    <div class="glass-card">
+                        <div class="card-grid">
+                            <div class="card-image">
+                                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80" alt="도와줘요 ACE">
+                            </div>
+                            <div class="card-content">
+                                <h3>도와줘요 ACE!</h3>
+                                <p>AI 적용이 막힐 때 ACE 전문가에게 바로 요청할 수 있는 내부 지원 시스템을 런칭. 현장 방문과 실시간 컨설팅을 제공합니다.</p>
+                                <div class="card-tags">
+                                    <span class="tag">지원 시스템</span>
+                                    <span class="tag">컨설팅</span>
+                                    <span class="tag">현장 방문</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="timeline-card" data-card="2">
+                    <div class="glass-card">
+                        <div class="card-grid">
+                            <div class="card-image">
+                                <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&q=80" alt="문서 자동화">
+                            </div>
+                            <div class="card-content">
+                                <h3>문서 자동 분류 시스템</h3>
+                                <p>계약서와 도면을 AI로 자동 분류하는 시스템 개발. 정확도 95% 이상을 달성하며 실제 업무에 적용 중입니다.</p>
+                                <div class="card-tags">
+                                    <span class="tag">AI 모델</span>
+                                    <span class="tag">자동화</span>
+                                    <span class="tag">PoC 완료</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="timeline-card" data-card="3">
+                    <div class="glass-card">
+                        <div class="card-grid">
+                            <div class="card-image">
+                                <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80" alt="안전 점검">
+                            </div>
+                            <div class="card-content">
+                                <h3>건설 현장 안전 점검 AI</h3>
+                                <p>컴퓨터 비전 기술로 현장 안전 위반 사항을 실시간 감지하는 시스템. 3개 현장에서 시범 운영 중입니다.</p>
+                                <div class="card-tags">
+                                    <span class="tag">컴퓨터 비전</span>
+                                    <span class="tag">안전</span>
+                                    <span class="tag">시범 운영</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHOWCASE SECTION -->
+    <section class="showcase-section" id="showcase">
+        <div class="section-header">
+            <div class="section-subtitle">Projects</div>
+            <h2 class="section-title">프로젝트 쇼케이스</h2>
+            <p class="section-desc">
+                AI 디자인랩에서 진행한 주요 프로젝트와 실험 결과를 확인해보세요.
+            </p>
+        </div>
+
+        <div class="showcase-grid">
+            <article class="showcase-card">
+                <div class="showcase-thumb">
+                    <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80" alt="프롬프트">
+                </div>
+                <div class="showcase-info">
+                    <h3>AI 프롬프트 최적화</h3>
+                    <p>건설 현장 안전 점검 자동화를 위한 프롬프트 설계 및 최적화</p>
+                    <div class="showcase-meta">
+                        <span class="meta-badge">AI</span>
+                        <span>2024.02.01</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="showcase-card">
+                <div class="showcase-thumb">
+                    <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&q=80" alt="문서">
+                </div>
+                <div class="showcase-info">
+                    <h3>문서 자동 분류 시스템</h3>
+                    <p>계약서와 도면을 자동으로 분류하는 AI 모델 개발</p>
+                    <div class="showcase-meta">
+                        <span class="meta-badge">문서 AI</span>
+                        <span>2024.01.28</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="showcase-card">
+                <div class="showcase-thumb">
+                    <img src="https://images.unsplash.com/photo-1676277791608-ac54525aa94b?w=800&q=80" alt="챗봇">
+                </div>
+                <div class="showcase-info">
+                    <h3>챗봇 대화 품질 개선</h3>
+                    <p>고객 문의 응대 챗봇의 응답 정확도 향상</p>
+                    <div class="showcase-meta">
+                        <span class="meta-badge">ChatGPT</span>
+                        <span>2024.01.25</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="showcase-card">
+                <div class="showcase-thumb">
+                    <img src="https://images.unsplash.com/photo-1620121692029-d088224ddc74?w=800&q=80" alt="3D">
+                </div>
+                <div class="showcase-info">
+                    <h3>3D 모델 생성 자동화</h3>
+                    <p>건축 도면을 3D 모델로 자동 변환하는 시스템</p>
+                    <div class="showcase-meta">
+                        <span class="meta-badge">3D/BIM</span>
+                        <span>2024.01.22</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="showcase-card">
+                <div class="showcase-thumb">
+                    <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80" alt="공정">
+                </div>
+                <div class="showcase-info">
+                    <h3>공정 관리 AI 어시스턴트</h3>
+                    <p>현장 공정을 분석하고 최적화 제안을 제공</p>
+                    <div class="showcase-meta">
+                        <span class="meta-badge">최적화</span>
+                        <span>2024.01.20</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="showcase-card">
+                <div class="showcase-thumb">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80" alt="예측">
+                </div>
+                <div class="showcase-info">
+                    <h3>자재 수요 예측 모델</h3>
+                    <p>과거 데이터 기반 자재 수요 예측 및 재고 최적화</p>
+                    <div class="showcase-meta">
+                        <span class="meta-badge">예측 AI</span>
+                        <span>2024.01.18</span>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <script>
+        // 파티클 생성
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // 네비게이션 스크롤
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('.nav-bar');
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // 타임라인 인터랙션
+        const timelineNodes = document.querySelectorAll('.timeline-node');
+        const timelineCards = document.querySelectorAll('.timeline-card');
+
+        timelineNodes.forEach((node, index) => {
+            node.addEventListener('click', () => {
+                // 모든 노드/카드 비활성화
+                timelineNodes.forEach(n => n.classList.remove('active'));
+                timelineCards.forEach(c => c.classList.remove('active'));
+
+                // 클릭한 노드/카드 활성화
+                node.classList.add('active');
+                timelineCards[index].classList.add('active');
+            });
+        });
+
+        // 스크롤 인터랙션 (Intersection Observer)
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // 섹션 애니메이션 적용
+        document.querySelectorAll('.section-header, .showcase-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(40px)';
+            el.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+            observer.observe(el);
+        });
+
+        // 부드러운 스크롤
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
